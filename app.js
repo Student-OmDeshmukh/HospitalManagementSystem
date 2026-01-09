@@ -119,29 +119,29 @@ app.get("/logout", (req, res) => {
 // ----- post ---->>>
 
 app.post("/", (req, res) => {
-  // User.register({ username: req.body.username }, req.body.password).then((user) => {
-  //   passport.authenticate("local")(req, res, () => {
-  //     res.redirect("/home")
-  //   })
-  // }).catch((err) => {
-  //   console.log(err)
-  //   res.redirect("/")
-  // })
+  User.register({ username: req.body.username }, req.body.password).then((user) => {
+    passport.authenticate("local")(req, res, () => {
+      res.redirect("/home")
+    })
+  }).catch((err) => {
+    console.log(err)
+    // If user already exists, try to login
+    const user = new User({
+      username: req.body.username,
+      password: req.body.password,
+    });
 
-  const user = new User({
-    username: req.body.username,
-    password: req.body.password,
-  });
-
-  req.login(user, (err) => {
-    if (err) {
-      console.log(err);
-    } else {
-      passport.authenticate("local")(req, res, () => {
-        res.redirect("/home");
-      });
-    }
-  });
+    req.login(user, (err) => {
+      if (err) {
+        console.log(err);
+        res.redirect("/");
+      } else {
+        passport.authenticate("local")(req, res, () => {
+          res.redirect("/home");
+        });
+      }
+    });
+  })
 });
 
 app.post("/home", (req, res) => {
